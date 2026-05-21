@@ -1,0 +1,18 @@
+HTTP 
+
+### Testar listar as despesas (GET)
+GET http://localhost:3000/despesas
+
+### Testar criar um despesa (POST)
+POST http://localhost:3000/despesas
+Content-Type: application/json
+
+{
+    "descrição": "Almoço",
+    "cpf": "00000000000",
+    "valor": 35.50,
+    "forma_pagamento": "PIX"
+}
+
+### Deletar despesas
+DELETE http://localhost:3000/despesas/3f4089fa-9ab1-4903-a356-172f03cbf3be
