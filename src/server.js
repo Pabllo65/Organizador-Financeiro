@@ -1,5 +1,6 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
+const { z } = require('zod');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -20,19 +21,30 @@ app.get('/despesas', async(req, res) =>{
 
 app.post('/despesas', async(req, res) =>{
     try {
-        const { descricao, valor } = req.body;
-        if (!descricao || !valor) {
-            return res.status(400).json({erro: "Descrição e valor são obrigatorios."})
-        }
+        const despesasSchema = z.object({
+            descricao: z.string().min(3, "A descrição precisa ter pelo menos 3 letras"),
+            valor: z.number().positive("O valor deve ser maior que zero."),
+            forma_pagamento: z.string().min(1, "A forma de pagamento é obrigatória")
+        });
+
+        const dadosValidados = despesasSchema.parse(req.body);
 
         const novaDespesa = await prisma.despesa.create({
-            data: req.body
+            data: dadosValidados
         });
 
         res.status(201).json(novaDespesa);
+
     } catch(error){
+        if (error instanceof z.ZodError) {
+            return res.status(400).json ({
+                erro: "Erro de validação",
+                detalhes: error.errors.map(error.message)
+            })
+        }
+
         console.error("Erro ao salvar despesa:", error);
-        res.status(500).json({ erro:"Erro interno ao salvar a despesa."})
+        res.status(500).json({ erro: "Erro interno ao salvar a despesa."})
     }
 });
 

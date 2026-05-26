@@ -8,10 +8,10 @@ POST http://localhost:3000/despesas
 Content-Type: application/json
 
 {
-    "descricao": "Almoço",
-    "valor": 35.50,
+    "descricao": "Almo",
+    "valor": -1,
     "forma_pagamento": "PIX"
 }
 
 ### Deletar despesas
-DELETE http://localhost:3000/despesas/3f4089fa-9ab1-4903-a356-172f03cbf3be
+DELETE http://localhost:3000/despesas/09881a5c-9be8-4bbb-b7da-3e89a83f798e
