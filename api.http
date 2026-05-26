@@ -8,8 +8,7 @@ POST http://localhost:3000/despesas
 Content-Type: application/json
 
 {
-    "descrição": "Almoço",
-    "cpf": "00000000000",
+    "descricao": "Almoço",
     "valor": 35.50,
     "forma_pagamento": "PIX"
 }
