@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Despesas</title>
+    <style>
+        /* Um pouco de CSS para não ficar feio */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h1 { text-align: center; color: #333; }
+        form { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
+        input, select, button { padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; }
+        button { background-color: #28a745; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { background-color: #218838; }
+        .despesa-item { border-left: 5px solid #007bff; background: #fdfdfd; padding: 15px; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;}
+        .valores { display: flex; flex-direction: column; gap: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>💸 Controle de Despesas</h1>
+
+        <form id="form-despesa">
+            <input type="text" id="descricao" placeholder="Descrição (ex: Almoço)" required>
+            <input type="number" id="valor" placeholder="Valor (ex: 25.50)" step="0.01" required>
+            <select id="forma_pagamento" required>
+                <option value="">Selecione a Forma de Pagamento...</option>
+                <option value="PIX">PIX</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Dinheiro">Dinheiro</option>
+            </select>
+            <button type="submit">Adicionar Despesa</button>
+        </form>
+
+        <div id="lista-despesas">
+            <p style="text-align: center; color: #777;">Carregando despesas...</p>
+        </div>
+    </div>
+
+    <script>
+        // O endereço da nossa API (o garçom sabe para onde ir)
+        const API_URL = 'http://localhost:3000/despesas';
+
+        // 1. Função que faz o GET e desenha na tela
+        async function carregarDespesas() {
+            try {
+                const resposta = await fetch(API_URL);
+                const despesas = await resposta.json();
+                const listaDiv = document.getElementById('lista-despesas');
+
+                listaDiv.innerHTML = ''; // Limpa o texto "Carregando..."
+                
+                if (despesas.length === 0) {
+                    listaDiv.innerHTML = '<p style="text-align: center; color: #777;">Nenhuma despesa cadastrada.</p>';
+                    return;
+                }
+
+                despesas.forEach(despesa => {
+                    const div = document.createElement('div');
+                    div.className = 'despesa-item';
+                    // Formata o número para moeda brasileira
+                    const valorFormatado = Number(despesa.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    
+                    div.innerHTML = `
+                        <div class="valores">
+                            <strong>${despesa.descricao}</strong>
+                            <small style="color: #666;">${despesa.forma_pagamento}</small>
+                        </div>
+                        <strong style="color: #d9534f;">${valorFormatado}</strong>
+                    `;
+                    listaDiv.appendChild(div);
+                });
+            } catch (error) {
+                console.error("Erro ao carregar:", error);
+                document.getElementById('lista-despesas').innerHTML = '<p style="color: red;">Erro ao conectar com a API. O servidor está rodando?</p>';
+            }
+        }
+
+        // 2. Função que intercepta o botão e faz o POST
+        document.getElementById('form-despesa').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Impede a página de piscar/recarregar
+
+            const descricao = document.getElementById('descricao').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+            const forma_pagamento = document.getElementById('forma_pagamento').value;
+
+            // Envia o JSON para a API
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ descricao, valor, forma_pagamento })
+            });
+
+            // Limpa o formulário e puxa a lista atualizada do banco!
+            document.getElementById('form-despesa').reset();
+            carregarDespesas();
+        });
+
+        // 3. Chama a função de GET assim que a página abre
+        carregarDespesas();
+    </script>
+</body>
+</html>
